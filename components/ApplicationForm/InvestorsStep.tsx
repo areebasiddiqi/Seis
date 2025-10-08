@@ -17,23 +17,24 @@ const investorSchema = z.object({
 type InvestorData = z.infer<typeof investorSchema>
 
 interface InvestorsStepProps {
-  data: Partial<Investor[]>
-  fundingAmount: number
-  hasReceivedSeisEis: boolean
-  onNext: (data: Investor[]) => void
+  data: Partial<any>
+  applicationId: string
+  onNext: (data: any) => void
   onBack: () => void
 }
 
 export default function InvestorsStep({ 
-  data = [], 
-  fundingAmount, 
-  hasReceivedSeisEis, 
+  data, 
+  applicationId,
   onNext, 
   onBack 
 }: InvestorsStepProps) {
   const [investors, setInvestors] = useState<Partial<Investor>[]>(
-    data.length > 0 ? data : [{}]
+    data.investors && data.investors.length > 0 ? data.investors : [{}]
   )
+  
+  const fundingAmount = data.funding_amount || 100000
+  const hasReceivedSeisEis = data.received_seis_investment || data.received_eis_investment
 
   const {
     register,

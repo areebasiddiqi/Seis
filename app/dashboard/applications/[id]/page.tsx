@@ -138,18 +138,18 @@ export default function ApplicationViewPage({ params }: ApplicationViewPageProps
     }
   }
 
-  const downloadDocument = async (document: Document) => {
+  const downloadDocument = async (doc: Document) => {
     try {
       const { data, error } = await supabase.storage
         .from('application-documents')
-        .download(document.file_url.split('/').pop()!)
+        .download(doc.file_url.split('/').pop()!)
 
       if (error) throw error
 
       const url = URL.createObjectURL(data)
       const a = document.createElement('a')
       a.href = url
-      a.download = document.file_name
+      a.download = doc.file_name
       document.body.appendChild(a)
       a.click()
       document.body.removeChild(a)

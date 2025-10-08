@@ -6,11 +6,9 @@ import { supabase } from '@/lib/supabase'
 import { Document, DocumentType } from '@/types'
 
 interface DocumentsStepProps {
-  data: Document[]
+  data: Partial<any>
   applicationId: string
-  schemeTypes: string[]
-  hasGroupStructure: boolean
-  onNext: (data: Document[]) => void
+  onNext: (data: any) => void
   onBack: () => void
 }
 
@@ -53,12 +51,12 @@ const optionalDocuments: { type: DocumentType; label: string; description: strin
 export default function DocumentsStep({ 
   data, 
   applicationId, 
-  schemeTypes, 
-  hasGroupStructure, 
   onNext, 
   onBack 
 }: DocumentsStepProps) {
-  const [documents, setDocuments] = useState<Document[]>(data)
+  const [documents, setDocuments] = useState<Document[]>(data.documents || [])
+  const schemeTypes = data.scheme_type || []
+  const hasGroupStructure = data.is_subsidiary || data.has_subsidiaries
   const [uploading, setUploading] = useState<{ [key: string]: boolean }>({})
   const [errors, setErrors] = useState<{ [key: string]: string }>({})
   const fileInputRefs = useRef<{ [key: string]: HTMLInputElement | null }>({})
@@ -232,7 +230,7 @@ export default function DocumentsStep({
               ) : (
                 <div>
                   <input
-                    ref={el => fileInputRefs.current[docInfo.type] = el}
+                    ref={el => { fileInputRefs.current[docInfo.type] = el }}
                     type="file"
                     accept=".pdf,.doc,.docx,.ppt,.pptx"
                     onChange={(e) => handleFileChange(e, docInfo.type)}

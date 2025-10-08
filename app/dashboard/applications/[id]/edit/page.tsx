@@ -218,17 +218,16 @@ export default function EditApplicationPage() {
   }
 
   const renderStep = () => {
-    const stepData = {
-      ...applicationData,
-      investors,
-      documents,
-    }
+    // Clean the data to convert null values to undefined for TypeScript compatibility
+    const cleanedApplicationData = Object.fromEntries(
+      Object.entries(applicationData).map(([key, value]) => [key, value === null ? undefined : value])
+    )
 
     switch (currentStep) {
       case 1:
         return (
           <CompanyDetailsStep
-            data={stepData}
+            data={cleanedApplicationData}
             onNext={handleStepComplete}
             onBack={handleBack}
           />
@@ -236,7 +235,7 @@ export default function EditApplicationPage() {
       case 2:
         return (
           <TradeInformationStep
-            data={stepData}
+            data={cleanedApplicationData}
             onNext={handleStepComplete}
             onBack={handleBack}
           />
@@ -244,7 +243,7 @@ export default function EditApplicationPage() {
       case 3:
         return (
           <InvestmentHistoryStep
-            data={stepData}
+            data={cleanedApplicationData}
             onNext={handleStepComplete}
             onBack={handleBack}
           />
@@ -252,7 +251,7 @@ export default function EditApplicationPage() {
       case 4:
         return (
           <SharesAndStructureStep
-            data={stepData}
+            data={cleanedApplicationData}
             onNext={handleStepComplete}
             onBack={handleBack}
           />
@@ -260,7 +259,7 @@ export default function EditApplicationPage() {
       case 5:
         return (
           <CompanyDetailsStep2
-            data={stepData}
+            data={cleanedApplicationData}
             onNext={handleStepComplete}
             onBack={handleBack}
           />
@@ -268,7 +267,7 @@ export default function EditApplicationPage() {
       case 6:
         return (
           <InvestorsStep
-            data={stepData}
+            data={{ ...cleanedApplicationData, investors }}
             applicationId={applicationId}
             onNext={handleStepComplete}
             onBack={handleBack}
@@ -277,7 +276,7 @@ export default function EditApplicationPage() {
       case 7:
         return (
           <DocumentsStep
-            data={stepData}
+            data={{ ...cleanedApplicationData, documents }}
             applicationId={applicationId}
             onNext={handleStepComplete}
             onBack={handleBack}
@@ -286,7 +285,7 @@ export default function EditApplicationPage() {
       case 8:
         return (
           <ReviewStep
-            data={stepData}
+            data={{ ...cleanedApplicationData, investors, documents }}
             onBack={handleBack}
             onSubmit={handleSubmit}
             submitting={submitting}

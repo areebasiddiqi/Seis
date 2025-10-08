@@ -6,18 +6,14 @@ import { Application, Investor, Document } from '@/types'
 import { formatCurrency, formatDate } from '@/lib/utils'
 
 interface ReviewStepProps {
-  applicationData: Partial<Application>
-  investors: Investor[]
-  documents: Document[]
-  onSubmit: () => void
+  data: Partial<any>
   onBack: () => void
+  onSubmit: () => Promise<void>
   submitting: boolean
 }
 
 export default function ReviewStep({ 
-  applicationData, 
-  investors, 
-  documents, 
+  data, 
   onSubmit, 
   onBack, 
   submitting 
@@ -27,12 +23,16 @@ export default function ReviewStep({
 
   const canSubmit = agentConsent && dataAccuracy && !submitting
 
+  const applicationData = data
+  const investors = data.investors || []
+  const documents = data.documents || []
+
   const requiredDocuments = ['pitch_deck', 'business_plan']
   const hasAllRequiredDocs = requiredDocuments.every(type => 
-    documents.some(doc => doc.document_type === type)
+    documents.some((doc: any) => doc.document_type === type)
   )
 
-  const totalInvestment = investors.reduce((sum, inv) => sum + (inv.investment_amount || 0), 0)
+  const totalInvestment = investors.reduce((sum: any, inv: any) => sum + (inv.investment_amount || 0), 0)
   const investmentCoverage = applicationData.funding_amount ? 
     (totalInvestment / applicationData.funding_amount) * 100 : 0
 
@@ -141,7 +141,7 @@ export default function ReviewStep({
           {investors.length > 0 ? (
             <>
               <div className="space-y-3 mb-4">
-                {investors.map((investor, index) => (
+                {investors.map((investor: any, index: number) => (
                   <div key={index} className="flex justify-between items-center p-3 bg-gray-50 rounded-lg">
                     <div>
                       <p className="font-medium">{investor.investor_name}</p>
@@ -172,7 +172,7 @@ export default function ReviewStep({
             <h3 className="text-lg font-semibold text-gray-900">Uploaded Documents</h3>
           </div>
           <div className="space-y-2">
-            {documents.map((doc, index) => (
+            {documents.map((doc: any, index: number) => (
               <div key={index} className="flex items-center justify-between p-2 bg-gray-50 rounded">
                 <div className="flex items-center">
                   <CheckCircle className="h-4 w-4 text-green-500 mr-2" />

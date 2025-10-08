@@ -184,18 +184,23 @@ export default function NewApplicationPage() {
   }
 
   const renderCurrentStep = () => {
+    // Clean the data to convert null values to undefined for TypeScript compatibility
+    const cleanedApplicationData = Object.fromEntries(
+      Object.entries(applicationData).map(([key, value]) => [key, value === null ? undefined : value])
+    )
+
     switch (currentStep) {
       case 1:
         return (
           <CompanyDetailsStep
-            data={applicationData}
+            data={cleanedApplicationData}
             onNext={handleStepComplete}
           />
         )
       case 2:
         return (
           <TradeInformationStep
-            data={applicationData}
+            data={cleanedApplicationData}
             onNext={handleStepComplete}
             onBack={handleBack}
           />
@@ -203,7 +208,7 @@ export default function NewApplicationPage() {
       case 3:
         return (
           <InvestmentHistoryStep
-            data={applicationData}
+            data={cleanedApplicationData}
             onNext={handleStepComplete}
             onBack={handleBack}
           />
@@ -211,8 +216,7 @@ export default function NewApplicationPage() {
       case 4:
         return (
           <SharesAndStructureStep
-            data={applicationData}
-            schemeTypes={applicationData.scheme_type || []}
+            data={cleanedApplicationData}
             onNext={handleStepComplete}
             onBack={handleBack}
           />
@@ -220,8 +224,7 @@ export default function NewApplicationPage() {
       case 5:
         return (
           <CompanyDetailsStep2
-            data={applicationData}
-            schemeTypes={applicationData.scheme_type || []}
+            data={cleanedApplicationData}
             onNext={handleStepComplete}
             onBack={handleBack}
           />
@@ -229,9 +232,8 @@ export default function NewApplicationPage() {
       case 6:
         return (
           <InvestorsStep
-            data={investors}
-            fundingAmount={applicationData.funding_amount || 0}
-            hasReceivedSeisEis={applicationData.received_seis_investment || applicationData.received_eis_investment || false}
+            data={{ ...cleanedApplicationData, investors }}
+            applicationId={applicationId}
             onNext={handleStepComplete}
             onBack={handleBack}
           />
@@ -239,10 +241,8 @@ export default function NewApplicationPage() {
       case 7:
         return (
           <DocumentsStep
-            data={documents}
+            data={{ ...cleanedApplicationData, documents }}
             applicationId={applicationId}
-            schemeTypes={applicationData.scheme_type || []}
-            hasGroupStructure={applicationData.is_subsidiary || applicationData.has_subsidiaries || false}
             onNext={handleStepComplete}
             onBack={handleBack}
           />
@@ -250,9 +250,7 @@ export default function NewApplicationPage() {
       case 8:
         return (
           <ReviewStep
-            applicationData={applicationData}
-            investors={investors}
-            documents={documents}
+            data={{ ...cleanedApplicationData, investors, documents }}
             onSubmit={handleSubmit}
             onBack={handleBack}
             submitting={submitting}
